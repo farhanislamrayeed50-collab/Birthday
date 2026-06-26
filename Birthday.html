@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 16th Birthday, Mariano</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* -------------------------------------
+           GLOBAL STYLES & AESTHETIC
+           ------------------------------------- */
+        :root {
+            --bg-color: #050505;
+            --text-main: #ffffff;
+            --text-muted: #b3b3b3;
+            --glow-color: rgba(255, 255, 255, 0.8);
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--text-main);
+            color: var(--bg-color);
+        }
+
+        /* -------------------------------------
+           BACKGROUND CANVAS
+           ------------------------------------- */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* -------------------------------------
+           GATE SECTION
+           ------------------------------------- */
+        #gate-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background-color: var(--bg-color);
+            transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #gate-section.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        .gate-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-family: var(--font-body);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            border-radius: 30px;
+        }
+
+        .btn:hover {
+            border-color: var(--text-main);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .hover-message {
+            margin-top: 25px;
+            font-family: var(--font-heading);
+            font-style: italic;
+            color: var(--text-muted);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            height: 20px;
+            font-size: 1.2rem;
+        }
+
+        /* -------------------------------------
+           MAIN CONTENT SECTION
+           ------------------------------------- */
+        #main-content {
+            position: relative;
+            z-index: 10;
+            display: none; /* Revealed by JS */
+            flex-direction: column;
+            align-items: center;
+            padding: 100px 20px;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .section {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 120px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Typography */
+        h1, h2 {
+            font-family: var(--font-heading);
+            font-weight: 400;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 50%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            margin: 15px auto 0;
+        }
+
+        /* Letter Box */
+        .letter-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.02);
+            text-align: center;
+            line-height: 1.8;
+            font-size: 1.15rem;
+            color: #eaeaea;
+        }
+
+        .letter-box p {
+            margin-bottom: 25px;
+        }
+
+        .letter-box .highlight {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            font-style: italic;
+        }
+
+        .signature {
+            margin-top: 40px;
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-style: italic;
+            text-align: right;
+            color: #fff;
+        }
+
+        /* Reasons Section */
+        .reasons-wrapper {
+            text-align: center;
+        }
+
+        .reason-display {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-style: italic;
+            color: #fff;
+            padding: 0 20px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            transition: opacity 0.5s ease;
+        }
+
+        /* Mini Game Section */
+        .game-wrapper {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 40px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #game-canvas {
+            background: #000;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin-top: 20px;
+            cursor: none;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
+            max-width: 100%;
+        }
+
+        .game-instructions {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 15px;
+        }
+
+        .score-board {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            .gate-title { font-size: 1.8rem; }
+            .letter-box { padding: 30px 20px; font-size: 1rem; }
+            .reason-display { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Continuous Floating Hearts Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- The Gate / Entry Screen -->
+    <div id="gate-section">
+        <h1 class="gate-title">Mariano, have you reached your magical age of 16?</h1>
+        <button class="btn" id="enter-btn">Yes, I have</button>
+        <div class="hover-message" id="hover-msg">I've been waiting to celebrate you...</div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        
+        <!-- Hero -->
+        <div class="section fade-elem">
+            <h1>Happy 16th Birthday, Mariano</h1>
+        </div>
+
+        <!-- Aladdin's Letter -->
+        <div class="section fade-elem">
+            <div class="letter-box">
+                <p>My Dearest Mariano,</p>
+                <p>Happy Sweet 16. Words could never fully capture the depth of what you mean to me, but as you step into this beautiful new chapter, I want you to carry this truth in your heart forever:</p>
+                <p class="highlight">You will always be infinitely loved, fiercely protected, and endlessly cared for by your Aladdin.</p>
+                <p>Watching you grow and bloom is the greatest privilege of my life. You bring a light into this world that makes everything softer, brighter, and profoundly beautiful.</p>
+                <p class="highlight">May God make this year incredibly good for you, showering your life with endless happiness, peace, and warmth.</p>
+                <p>No matter where life takes us, my hand will always be right here to hold yours.</p>
+                <div class="signature">Yours always,<br>Aladdin</div>
+            </div>
+        </div>
+
+        <!-- Interactive Reasons -->
+        <div class="section fade-elem reasons-wrapper">
+            <h2>A Million Reasons Why</h2>
+            <div class="reason-display" id="reason-text">Click the button to reveal a secret...</div>
+            <button class="btn" id="reason-btn">Tell me why you love me</button>
+        </div>
+
+        <!-- Mini Game: Catch The Hearts -->
+        <div class="section fade-elem game-wrapper">
+            <h2>Catch My Heart</h2>
+            <div class="score-board">Hearts Caught: <span id="game-score">0</span></div>
+            <canvas id="game-canvas" width="400" height="500"></canvas>
+            <div class="game-instructions">Slide your finger or mouse across the box to catch the falling hearts.</div>
+        </div>
+
+    </div>
+
+    <script>
+        /* -------------------------------------------------------------
+           UTILITY: DRAW PERFECT HEART ON CANVAS
+           ------------------------------------------------------------- */
+        function drawHeart(ctx, x, y, width, height, color, glow) {
+            ctx.save();
+            ctx.beginPath();
+            let topCurveHeight = height * 0.3;
+            ctx.moveTo(x, y + topCurveHeight);
+            
+            // top left curve
+            ctx.bezierCurveTo(
+                x, y, 
+                x - width / 2, y, 
+                x - width / 2, y + topCurveHeight
+            );
+            // bottom left
+            ctx.bezierCurveTo(
+                x - width / 2, y + (height + topCurveHeight) / 2, 
+                x, y + height * 0.9, 
+                x, y + height
+            );
+            // bottom right
+            ctx.bezierCurveTo(
+                x, y + height * 0.9, 
+                x + width / 2, y + (height + topCurveHeight) / 2, 
+                x + width / 2, y + topCurveHeight
+            );
+            // top right
+            ctx.bezierCurveTo(
+                x + width / 2, y, 
+                x, y, 
+                x, y + topCurveHeight
+            );
+            ctx.closePath();
+            
+            if (glow) {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 15;
+            }
+            
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /* -------------------------------------------------------------
+           BACKGROUND PARTICLE ANIMATION
+           ------------------------------------------------------------- */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let particles = [];
+        const numParticles = 40;
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        class BackgroundHeart {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * bgCanvas.height; 
+            }
+            reset() {
+                this.x = Math.random() * bgCanvas.width;
+                this.y = bgCanvas.height + Math.random() * 100;
+                this.size = Math.random() * 15 + 10;
+                this.speed = Math.random() * 0.5 + 0.2;
+                this.opacity = Math.random() * 0.3 + 0.1;
+                this.drift = (Math.random() - 0.5) * 0.5;
+            }
+            update() {
+                this.y -= this.speed;
+                this.x += this.drift;
+                if (this.y < -30) this.reset();
+            }
+            draw() {
+                bgCtx.globalAlpha = this.opacity;
+                drawHeart(bgCtx, this.x, this.y - this.size/2, this.size, this.size, '#ffffff', true);
+                bgCtx.globalAlpha = 1.0;
+            }
+        }
+
+        for (let i = 0; i < numParticles; i++) {
+            particles.push(new BackgroundHeart());
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        /* -------------------------------------------------------------
+           GATE & SCROLL ANIMATIONS
+           ------------------------------------------------------------- */
+        const gateSection = document.getElementById('gate-section');
+        const enterBtn = document.getElementById('enter-btn');
+        const hoverMsg = document.getElementById('hover-msg');
+        const mainContent = document.getElementById('main-content');
+
+        enterBtn.addEventListener('mouseenter', () => {
+            hoverMsg.style.opacity = '1';
+        });
+        enterBtn.addEventListener('mouseleave', () => {
+            hoverMsg.style.opacity = '0';
+        });
+
+        enterBtn.addEventListener('click', () => {
+            gateSection.classList.add('hidden');
+            setTimeout(() => {
+                gateSection.style.display = 'none';
+                mainContent.style.display = 'flex';
+                // Trigger reflow to apply CSS transition
+                void mainContent.offsetWidth; 
+                mainContent.style.opacity = '1';
+                initScrollObserver();
+            }, 1500);
+        });
+
+        function initScrollObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.fade-elem').forEach(el => observer.observe(el));
+        }
+
+        /* -------------------------------------------------------------
+           INTERACTIVE REASONS GENERATOR
+           ------------------------------------------------------------- */
+        const reasons = [
+            "Because your smile lights up my entire world.",
+            "Because you are the most beautiful soul I have ever met.",
+            "Because with you, every day feels like magic.",
+            "Because of the pure, gentle way you care for everyone around you.",
+            "Because you are my safe place.",
+            "Because you make me want to be the best version of myself.",
+            "Because your laugh is my absolute favorite sound.",
+            "Because you look at the world with such beautiful, kind eyes.",
+            "Because no matter what happens, I know we have each other."
+        ];
+
+        const reasonBtn = document.getElementById('reason-btn');
+        const reasonText = document.getElementById('reason-text');
+
+        reasonBtn.addEventListener('click', () => {
+            reasonText.style.opacity = 0;
+            setTimeout(() => {
+                const randomReason = reasons[Math.floor(Math.random() * reasons.length)];
+                reasonText.textContent = randomReason;
+                reasonText.style.opacity = 1;
+            }, 300);
+        });
+
+        /* -------------------------------------------------------------
+           MINI GAME: CATCH THE HEARTS
+           ------------------------------------------------------------- */
+        const gCanvas = document.getElementById('game-canvas');
+        const gCtx = gCanvas.getContext('2d');
+        const scoreEl = document.getElementById('game-score');
+
+        // Responsive canvas width for mobile
+        function resizeGame() {
+            const wrapperWidth = document.querySelector('.game-wrapper').clientWidth - 40;
+            gCanvas.width = wrapperWidth < 400 ? wrapperWidth : 400;
+        }
+        window.addEventListener('resize', resizeGame);
+        resizeGame();
+
+        let gameScore = 0;
+        let gameHearts = [];
+        let paddle = { width: 80, height: 10, x: gCanvas.width / 2 - 40, y: gCanvas.height - 20 };
+        let gameFrame = 0;
+
+        // Mouse & Touch Controls
+        function setPaddlePos(e) {
+            let rect = gCanvas.getBoundingClientRect();
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let relativeX = clientX - rect.left;
+            if (relativeX > 0 && relativeX < gCanvas.width) {
+                paddle.x = relativeX - paddle.width / 2;
+            }
+            // Keep paddle within bounds
+            if (paddle.x < 0) paddle.x = 0;
+            if (paddle.x + paddle.width > gCanvas.width) paddle.x = gCanvas.width - paddle.width;
+        }
+
+        gCanvas.addEventListener('mousemove', setPaddlePos);
+        gCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault(); // prevent scrolling while playing
+            setPaddlePos(e);
+        }, {passive: false});
+
+        class GameHeart {
+            constructor() {
+                this.size = 20;
+                this.x = Math.random() * (gCanvas.width - this.size);
+                this.y = -this.size;
+                this.speed = Math.random() * 2 + 1.5;
+                this.markedForDeletion = false;
+            }
+            update() {
+                this.y += this.speed;
+                // Check collision with paddle
+                if (this.y + this.size > paddle.y && 
+                    this.y < paddle.y + paddle.height && 
+                    this.x + this.size > paddle.x && 
+                    this.x < paddle.x + paddle.width) {
+                        this.markedForDeletion = true;
+                        gameScore++;
+                        scoreEl.textContent = gameScore;
+                        createSparkles(this.x + this.size/2, this.y + this.size/2);
+                }
+                // Check out of bounds
+                if (this.y > gCanvas.height) {
+                    this.markedForDeletion = true;
+                }
+            }
+            draw() {
+                drawHeart(gCtx, this.x + this.size/2, this.y, this.size, this.size, '#ffffff', true);
+            }
+        }
+
+        // Visual effect when catching a heart
+        let sparkles = [];
+        class Sparkle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = (Math.random() - 0.5) * 4;
+                this.speedY = (Math.random() - 0.5) * 4;
+                this.life = 1.0;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life -= 0.05;
+            }
+            draw() {
+                gCtx.globalAlpha = Math.max(0, this.life);
+                gCtx.fillStyle = '#fff';
+                gCtx.beginPath();
+                gCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                gCtx.fill();
+                gCtx.globalAlpha = 1.0;
+            }
+        }
+
+        function createSparkles(x, y) {
+            for (let i = 0; i < 10; i++) {
+                sparkles.push(new Sparkle(x, y));
+            }
+        }
+
+        function animateGame() {
+            gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+            
+            // Draw Paddle (Glowing)
+            gCtx.shadowColor = '#ffffff';
+            gCtx.shadowBlur = 10;
+            gCtx.fillStyle = '#ffffff';
+            // rounded rectangle paddle
+            gCtx.beginPath();
+            gCtx.roundRect(paddle.x, paddle.y, paddle.width, paddle.height, 5);
+            gCtx.fill();
+            gCtx.shadowBlur = 0; // reset shadow for performance
+
+            // Spawn Hearts
+            if (gameFrame % 60 === 0) {
+                gameHearts.push(new GameHeart());
+            }
+
+            // Update & Draw Hearts
+            gameHearts.forEach(h => {
+                h.update();
+                h.draw();
+            });
+            gameHearts = gameHearts.filter(h => !h.markedForDeletion);
+
+            // Update & Draw Sparkles
+            sparkles.forEach(s => {
+                s.update();
+                s.draw();
+            });
+            sparkles = sparkles.filter(s => s.life > 0);
+
+            gameFrame++;
+            requestAnimationFrame(animateGame);
+        }
+        
+        // Start Game Loop
+        animateGame();
+
+    </script>
+</body>
+</html>
